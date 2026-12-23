@@ -889,6 +889,8 @@ html,body{background:var(--band)!important}
 /* スマホ：ページ全体は動かさず、中身だけをスクロールする（下のメニューが浮くのを防ぐ） */
 @media(max-width:899px){html{height:100%;overflow:hidden!important}body{height:100%;height:100dvh;box-sizing:border-box;overflow-x:hidden!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}body.lock{position:static!important}body.lock,body:has(>.modal:not([hidden])){overflow:hidden!important}}
 /* ===== おでかけジェネレーター ===== */
+.adds{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 0}.adds .cacts{margin:0!important}.adds .dash{width:100%;min-height:44px;padding:4px 6px}.adds .dash:disabled,.dash:disabled{opacity:.4}
+.dl.own{margin-top:18px;padding-top:14px;border-top:1px dashed var(--line,#ccc)}
 .pre{white-space:pre-wrap;font-size:13px;line-height:1.7}
 .plate.fly{padding:0}
 .plate.sm .art{width:auto;max-width:100%}.plate.sm .art{max-height:300px}
@@ -1012,7 +1014,7 @@ const art=(r,tap,crop)=>{const a=layout(r),T=a.T,h=crop?Math.min(crop,a.h):a.h;
  const op=q=>q.l?`<path d="M${q.x} ${q.y}h${q.w}" stroke="${q.f}" stroke-width="1.200" stroke-opacity=".45"${q.d?' stroke-dasharray="3 4"':''}/>`:q.r?`<rect x="${q.x}" y="${q.y}" width="${q.w}" height="${q.h}" rx="${q.q}" fill="${q.f}"/>`:`<text x="${q.x}" y="${q.y}" font-size="${q.z.toFixed(2)}" fill="${q.f}"${q.a?' text-anchor="middle"':''}${q.o?` fill-opacity="${q.o}"`:''}${q.k?` stroke="${q.k}" stroke-width="7" stroke-linejoin="round" paint-order="stroke"`:''} style="font-family:${esc(q.d?DF:BF)};font-weight:${q.d?400:700}">${esc(q.s)}</text>`;
  return `<svg class="art" viewBox="0 0 360 ${h}" role="${tap?'group':'img'}" aria-label="${esc(r.nm)}のチラシ"><path d="M0 0H360V${a.h}H0z" fill="${T.body}"/>${T.img?`<image href="${T.img}" y="${-(T.cut||0)}" width="360" height="${T.h}"/>`:`<path d="M0 0H360V118Q180 142 0 118z" fill="${T.sky}"/>`}${a.O.map(g=>{const b=g.ops.map(op).join('');return tap&&g.k?`<g class="tp" role="button" tabindex="0" data-act="pick" data-k="${g.k}" data-i="${g.i}" aria-label="${esc(g.l)}を変える"><rect x="${g.b[0]}" y="${g.b[1]}" width="${g.b[2]}" height="${g.b[3]}" fill="transparent"/>${b}</g>`:b}).join('')}</svg>`};
 /* ---------- 状態 ---------- */
-const KEY='odekake-gen-v1',MAXN=8;
+const KEY='odekake-gen-v1',MAXN=10;
 let S,tab='main',hist=[],ctx=null,pend=null,tt,lockY=0;
 const rnd=a=>a[Math.floor(Math.random()*a.length)],has=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
 const str=(v,n)=>String(v??'').replace(/[\u0000-\u001f]/g,' ').slice(0,n);
@@ -1111,7 +1113,7 @@ const bval=(r,k)=>r[k]||'なし';
 const nLock=r=>BASE.filter(([k])=>r.lk[k]).length+[...r.it,...r.ev,...r.no].filter(x=>x.lk).length;
 let det=false,lst=false;
 const VIEWS={
- main(){const r=S.r,K=KIND[r.k],nl=nLock(r),sum='地名：'+(S.pm==='i'?S.pn.trim()||'入力する':'なし')+'／規模：'+{s:'小さめ',m:'ふつう',l:'大きめ'}[S.sz]+'／時間：'+(S.tm?'あり':'なし'),add=(k,l,a)=>`<div class="cacts one"><button class="dash" data-act="pick" data-k="${k}" data-i="-1"${a.length>=(k==='no'?5:MAXN)?' disabled':''}>＋ ${l}を追加</button></div>`;
+ main(){const r=S.r,K=KIND[r.k],nl=nLock(r),sum='地名：'+(S.pm==='i'?S.pn.trim()||'入力する':'なし')+'／規模：'+{s:'小さめ',m:'ふつう',l:'大きめ'}[S.sz]+'／時間：'+(S.tm?'あり':'なし'),add=(k,l,a)=>`<div class="cacts one"><button class="dash" data-act="pick" data-k="${k}" data-i="-1"${a.length>=(k==='no'?5:MAXN)?' disabled':''}>＋ ${l}を追加</button></div>`,itl=K.lab==='アトラクション'?K.lab:K.lab==='動物'?'動物':K.st==='plot'?'館内の場所':'お店';
   return `<div class="duo"><section class="panel">
   <div class="prow"><span class="lab">行き先${TIP('kind')}</span><div><select id="kind" class="zsel" aria-label="行き先を選ぶ"><option value="any"${S.any?' selected':''}>おまかせ</option>${Object.keys(KIND).map(k=>`<option value="${k}"${!S.any&&k===r.k?' selected':''}>${KIND[k].n}</option>`).join('')}</select></div></div>
   <div class="prow"><span class="lab">雰囲気${TIP('md')}</span><div>${seg('md',S.md,[['','おまかせ'],['d','デート'],['w','わいわい'],['n','のんびり']])}</div></div>
@@ -1125,13 +1127,14 @@ const VIEWS={
   <div class="again"><button class="ol" data-act="roll">もう一度作る</button><button class="ol" data-act="eroll">イベントだけ変える</button></div>
   ${nl?`<p class="lkn"><span><b>固定中</b>${nl}か所</span><button class="txt" data-act="unlock">全部外す</button></p>`:''}
   <p class="taph up">チラシの中をタップすると、そこだけ変えられます</p><div class="plate fly">${art(r,true)}</div>
+  <div class="adds">${add('ev','イベント',r.ev)}${add('it',itl,r.it)}</div>
   <div class="txh"><p class="sh">コピーされる文章</p><button class="ol mini" data-act="copy">${CPI}コピー</button></div>
   <p class="txb pre">${esc(text(r))}</p>
   <div class="acts more"><button class="ol" data-act="img">画像にする</button><button class="ol dk" data-act="save">チラシを保存</button></div>
   <button class="more lst" data-act="lst" aria-expanded="${lst}"><b>一覧で編集・固定する</b></button>
   ${lst?`<p class="sh">基本</p><ul class="items">${BASE.map(([k,l])=>row(k,0,l,bval(r,k),r.lk[k])).join('')}</ul>
   <p class="sh">イベント</p><ul class="items">${r.ev.map((v,i)=>row('ev',i,S.tm&&v.t.length?fT(v.t[0]):'イベント',v.n,v.lk)).join('')}</ul>${add('ev','イベント',r.ev)}
-  <p class="sh">${K.lab}</p><ul class="items">${r.it.map((v,i)=>row('it',i,(i+1)+'番',v.n,v.lk)).join('')}</ul>${add('it',K.lab==='アトラクション'?K.lab:K.lab==='動物'?'動物':K.st==='plot'?'館内の場所':'お店',r.it)}
+  <p class="sh">${K.lab}</p><ul class="items">${r.it.map((v,i)=>row('it',i,(i+1)+'番',v.n,v.lk)).join('')}</ul>${add('it',itl,r.it)}
   <p class="sh">お知らせ</p><ul class="items">${r.no.map((v,i)=>row('no',i,'お知らせ',v.n,v.lk)).join('')}</ul>${add('no','お知らせ',r.no)}`:''}
   </article></div></div>`},
  saved(){return `<h2>保存したチラシ${TIP('saved')}</h2><p class="muted">この端末のブラウザの中にだけ残ります。機種変更の前には、設定から書き出してください。</p>
@@ -1148,7 +1151,7 @@ function render(){applyTheme();document.querySelectorAll('.tabs button').forEach
  const ab=$('#abar'),m=tab==='main';document.body.classList.toggle('k',m);ab.hidden=!m;ab.innerHTML=m?`<button class="ol" data-act="save">チラシを保存</button><span class="cpw"><button class="pri cp" data-act="copy">${CPI}文章をコピー</button></span>`:''}
 function lockScroll(on){const b=document.body;if(on){if(b.classList.contains('lock'))return;lockY=sBox().scrollTop;b.style.top=-lockY+'px';b.classList.add('lock')}else if(b.classList.contains('lock')){b.classList.remove('lock');b.style.top='';sBox().scrollTo(0,lockY)}}
 function openM(h,full){$('#mbody').innerHTML=h;$('#modal').classList.toggle('full',full===true);$('#modal').classList.toggle('sheet',full==='sheet');$('#modal').hidden=false;lockScroll(true);$('.mbox').scrollTop=0}
-function closeM(){if(ctx)readF();const ch=ctx&&ctx.sn;ctx=null;$('#modal').hidden=true;$('#mbody').innerHTML='';lockScroll(false);if(ch){sortEv(S.r);fixNo(S.r);commit();toast('変えました',true)}}
+function closeM(){if(ctx)readF();const ch=ctx&&ctx.sn,ms=ctx&&(ctx.msg||(ctx.add?'追加しました':'変えました'));ctx=null;$('#modal').hidden=true;$('#mbody').innerHTML='';lockScroll(false);if(ch){sortEv(S.r);fixNo(S.r);commit();toast(ms,true)}}
 function ask(m,f,l){openM(`<h3>確認</h3><p>${esc(m)}</p><div class="mb"><button class="danger" data-act="yes">${esc(l||'削除する')}</button><button class="ol" data-act="mclose">キャンセル</button></div>`);pend=f}
 const sn1=()=>{if(!ctx.sn){snap();ctx.sn=true}};
 const chip=(v,l,on,sw)=>`<button class="chip${on?' on':''}" data-act="set" data-id="${esc(v)}" aria-pressed="${!!on}">${sw||''}${esc(l)}</button>`;
@@ -1157,33 +1160,46 @@ const hm=m=>{m%=1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(
 /* 時間は30分刻み。朝6時から順に並べる */
 const tin=(id,l,m)=>`<div class="fd"><label for="${id}">${l}</label><select id="${id}"><option value="">なし</option>${Array.from({length:48},(_,i)=>(360+i*30)%1440).concat(S.r.k==='toshi'?CD:[]).sort((x,y)=>(x+1080)%1440-(y+1080)%1440).map(v=>`<option value="${hm(v)}"${m!==undefined&&m%1440===v?' selected':''}>${fT(v)}</option>`).join('')}</select></div>`;
 const rdT=(id,r)=>{const v=($('#'+id)||{}).value;if(!v)return null;const [a,b]=v.split(':').map(Number);let m=a*60+b;if(r&&m<r.h[0]&&r.h[1]>1440&&m+1440<=r.h[1]+120)m+=1440;return m};
+const rdTs=r=>[rdT('f3',r),rdT('f4',r)].filter(q=>q!==null).sort((a,b)=>a-b);
 const NM={nm:'名前',pr:'料金',ev:'イベント',no:'お知らせ'};
 /* 入力欄の中身を取りこむ（変わったときだけ） */
 function readF(){if(!ctx||!ctx.k)return;const r=S.r,k=ctx.k,v=id=>{const x=$('#'+id);return x?x.value.trim():null};
  if(['nm','pr'].includes(k)){const a=v('f1');if(a!==null&&a!==r[k]&&(a||k!=='nm')){sn1();r[k]=str(a,40);r.lk[k]=true}}
  else if(k==='ev'||k==='it'||k==='no'){const L=r[k],n=v('f1');if(n===null)return;let x=L[ctx.i];const d=v('f2');
-  if(!x){if(!n)return;sn1();x=k==='it'?{id:'',n:'',d:'',lk:true}:k==='ev'?{n:'',d:'',t:[],i:'',lk:true}:{n:'',lk:true};L.push(x);ctx.i=L.length-1}
+  if(!x){if(!n)return;if(L.length>=(k==='no'?5:MAXN)){toast('これ以上は追加できません');return}sn1();x=k==='it'?{id:'',n:'',d:'',lk:true}:k==='ev'?{n:'',d:'',t:[],i:'',lk:true}:{n:'',lk:true};L.push(x);ctx.i=L.length-1}
   if(n&&n!==x.n){sn1();x.n=n;x.lk=true}
   if(d!==null&&d!==x.d){sn1();x.d=d;x.lk=true}
-  if(k==='ev'&&$('#f3')){const t=[rdT('f3',r),rdT('f4',r)].filter(q=>q!==null).sort((a,b)=>a-b);if(t.join()!==x.t.join()){sn1();x.t=t;x.lk=true}}}}
+  if(k==='ev'&&$('#f3')){const t=rdTs(r);if(t.join()!==x.t.join()){sn1();x.t=t;x.lk=true}}}}
 function openPick(k,i){const r=S.r,K=KIND[r.k],o=[],grp=(l,b)=>o.push(`<p class="dl">${l}</p><div class="dch">${b}</div>`),top=ctx&&ctx.k===k&&$('#dbody')?$('#dbody').scrollTop:0,sn=ctx&&ctx.k===k&&ctx.sn;
- const x=['ev','it','no'].includes(k)?r[k][i]:null,ttl=k==='it'?(K.st==='plot'?K.lab==='館内'?'館内の場所':K.lab:'お店'):NM[k];
+ const x=['ev','it','no'].includes(k)?r[k][i]:null,ad=i<0,base=ctx&&ctx.k===k&&ctx.base||(r[k]&&r[k].map?r[k].map(t=>k==='it'?t.id:t.n):[]),cl=ad?'候補から選ぶ（いくつでも）':'候補から選ぶ',ttl=k==='it'?(K.st==='plot'?K.lab==='館内'?'館内の場所':K.lab:'お店'):NM[k];
  if(k==='nm'){o.push(fld('f1','自分で入力',r.nm,'例：ひばり町 夏まつり',24),'<p class="muted fnote">町の名前などとのあいだに空白を入れると、絵では2行になります。</p>');grp('候補から選ぶ',cNm(r).map(v=>chip(v,v,r.nm===v)).join(''))}
  else if(k==='pr'){o.push(fld('f1','自分で入力',r[k],'例：入場無料',40));grp('候補から選ぶ',K[k].map(v=>chip(v,v,r[k]===v)).join(''))}
- else if(k==='it'){grp('候補から選ぶ',K.it.map(q=>chip(q[0],q[1],x&&x.id===q[0])).join(''));o.push(fld('f1','名前を書きかえる',x?x.n:'','例：型抜き',16),fld('f2','補足（なくてもOK）',x?x.d:'','例：先着50名',30))}
- else if(k==='ev'){if(S.tm)o.push(`<div class="fr">${tin('f3','時間',x&&x.t[0])}${tin('f4','2回目（なくてもOK）',x&&x.t[1])}</div>`);grp('候補から選ぶ',K.ev.map((q,j)=>!q[5]||r.it.some(t=>t.id===q[5])?chip(j,q[0],x&&x.n===q[0]):'').join(''));o.push(fld('f1','名前を書きかえる',x?x.n:'','例：キャラの出番',24),fld('f2','補足（なくてもOK）',x?x.d:'','例：約20分',30))}
+ else if(k==='it'){const c=K.it.filter(q=>!ad||!base.includes(q[0]));if(c.length)grp(cl,c.map(q=>chip(q[0],q[1],ad?r.it.some(t=>t.id===q[0]):x&&x.id===q[0])).join(''));if(ad)o.push('<p class="dl own">自分で書く</p>');o.push(fld('f1',ad?'名前':'名前を書きかえる',x?x.n:'','例：型抜き',16),fld('f2','補足（なくてもOK）',x?x.d:'','例：先着50名',30))}
+ else if(k==='ev'){const tb=S.tm?`<div class="fr">${tin('f3','時間',x&&x.t[0])}${tin('f4','2回目（なくてもOK）',x&&x.t[1])}</div>`:'',c=K.ev.map((q,j)=>[q,j]).filter(([q])=>(x&&x.n===q[0])||!base.includes(q[0])&&(!q[0].includes('有料席')||r.pr.includes('有料席')));
+  if(!ad)o.push(tb);if(c.length)grp(cl,c.map(([q,j])=>chip(j,q[0],ad?r.ev.some(v=>v.n===q[0]):x&&x.n===q[0])).join(''));if(ad)o.push('<p class="dl own">自分で書く</p>');
+  o.push(fld('f1',ad?'名前':'名前を書きかえる',x?x.n:'','例：キャラの出番',24),ad?tb:'',fld('f2','補足（なくてもOK）',x?x.d:'','例：約20分',30))}
  else if(k==='no'){o.push(fld('f1','自分で入力',x?x.n:'','例：雨の場合は中止',40));const ns=a=>a.filter(q=>noOk(q,r)).map(q=>chip(q,q,x&&x.n===q)).join('');NG.forEach(([q,l])=>grp(l,ns(NOTE[r.k][q])))}
  openM(`<div class="pk"><div class="pkh"><h3>${ttl}を${x||NM[k]&&!['ev','no'].includes(k)?'変える':'追加'}</h3></div><div id="dbody">${o.join('')}</div><div class="pkf">${x?'<button class="ol" data-act="del">これを消す</button>':''}<button class="pri" data-act="mclose">決定</button></div></div>`,'sheet');
- ctx={k,i,sn,ne:r.ev.length};$('#dbody').scrollTop=top}
+ ctx={k,i,sn,ne:r.ev.length,add:ad,base:ad?base:null};$('#dbody').scrollTop=top}
+/* 候補から作る。必要な場所がチラシにないイベントも、選んだときはそのまま載せる */
+const evOf=(E,r,o)=>{const t=times(E,r,r.ev.filter(q=>q!==o).flatMap(q=>q.t))||[Math.min(r.h[1],Math.max(r.h[0],Math.round(E[2]*60)))],v={...mkEv(E,t),lk:true};if(v.i&&!r.it.some(q=>q.id===v.i))v.i='';return v};
+/* 追加の画面：押した分だけ増えて、もう一度押すと外れる */
+function addv(id){const r=S.r,k=ctx.k,K=KIND[r.k],L=r[k],E=k==='ev'?K.ev[+id]:K.it.find(z=>z[0]===id),j=L.findIndex(t=>k==='ev'?t.n===E[0]:t.id===id);
+ if(j<0&&L.length>=MAXN){toast('これ以上は追加できません');return}
+ sn1();if(j>=0)L.splice(j,1);else L.push(k==='ev'?evOf(E,r):{id:E[0],n:E[1],d:E[2],lk:true});
+ const keep=['f1','f2','f3','f4'].map(q=>[q,($('#'+q)||{}).value]);if(k==='ev')sortEv(r);commit();openPick(k,-1);keep.forEach(([q,v])=>{const e=$('#'+q);if(e&&v!==undefined)e.value=v})}
+/* 場所を変えて、いっしょに変わったイベントを知らせる */
+const lostEv=(a,r)=>{const g=a.filter(n=>!r.ev.some(v=>v.n===n));if(g.length)ctx.msg=`「${g[0]}」${g.length>1?'など':''}のイベントも変わりました`};
 function setv(id){const r=S.r,k=ctx.k,K=KIND[r.k];let i=ctx.i;
+ if(ctx.add&&k!=='no'){addv(id);return}
  if(['nm','pr'].includes(k)){sn1();r[k]=id;r.lk[k]=true;$('#f1').value=id}
  else{const L=r[k];sn1();if(i<0||!L[i]){L.push(null);i=L.length-1}
-  if(k==='it'){const q=K.it.find(z=>z[0]===id),j=L.findIndex((t,n)=>t&&n!==i&&t.id===id);const nw={id:q[0],n:q[1],d:q[2],lk:true};if(j>=0){if(L[i]){L[j]=L[i];L[i]=nw}else{L.pop();i=j;L[j].lk=true}}else{L[i]=nw}fixEv(r)}
+  if(k==='it'){const en=r.ev.map(v=>v.n),q=K.it.find(z=>z[0]===id),j=L.findIndex((t,n)=>t&&n!==i&&t.id===id);const nw={id:q[0],n:q[1],d:q[2],lk:true};if(j>=0){if(L[i]){L[j]=L[i];L[i]=nw}else{L.pop();i=j;L[j].lk=true}}else{L[i]=nw}fixEv(r);lostEv(en,r)}
   else if(k==='no'){const j=L.findIndex((t,n)=>t&&n!==i&&t.n===id);if(j>=0)L.splice(j,1),j<i&&i--;L[i]={n:id,lk:true}}
-  else{const E=K.ev[+id],j=L.findIndex((t,n)=>t&&n!==i&&t.n===E[0]);if(j>=0){L.splice(j,1);if(j<i)i--}const old=L[i],t=times(E,r,L.filter(q=>q&&q!==old).flatMap(q=>q.t))||[Math.min(r.h[1],Math.max(r.h[0],Math.round(E[2]*60)))];L[i]={...mkEv(E,t),lk:true};const me=L[i];sortEv(r);i=L.indexOf(me)}
+  else{const E=K.ev[+id],old=L[i],me=evOf(E,r,old);if($('#f3')){const t=rdTs(r);if(ctx.tt||t.join()!==old.t.join()){me.t=t;ctx.tt=true}else if(t.length&&E[2]!==E[3]&&t.every(m=>m>=E[2]*60&&m<=E[3]*60))me.t=t}L[i]=me;sortEv(r);i=L.indexOf(me)}
   ctx.i=i}
- const sn=ctx.sn;commit();openPick(k,i);ctx.sn=sn}
-function delX(){const r=S.r,{k,i}=ctx;sn1();r[k].splice(i,1);if(k==='it'){ctx.ne=Math.max(0,r.ev.filter(v=>!v.i||r.it.some(t=>t.id===v.i)).length);r.ev=r.ev.filter(v=>v.lk||!v.i||r.it.some(t=>t.id===v.i))}fixNo(r);ctx.k='';closeM()}
+ const {sn,tt,msg}=ctx;commit();openPick(k,i);Object.assign(ctx,{sn,tt,msg})}
+function delX(){const r=S.r,{k,i}=ctx,en=r.ev.map(v=>v.n);sn1();r[k].splice(i,1);if(k==='it'){ctx.ne=Math.max(0,r.ev.filter(v=>!v.i||r.it.some(t=>t.id===v.i)).length);r.ev=r.ev.filter(v=>v.lk||!v.i||r.it.some(t=>t.id===v.i));lostEv(en,r)}fixNo(r);ctx.k='';closeM()}
 /* 画像の保存：Claudeの中では専用の保存機能、ふつうのサイトでは共有メニューかダウンロードを使う */
 let shot=null;
 const DL=(async()=>{try{return window.claude&&window.claude.use?await window.claude.use('downloads'):null}catch(e){return null}})();
@@ -1270,7 +1286,7 @@ document.addEventListener('click',e=>{
  }
 });
 document.addEventListener('input',e=>{if(e.target.id==='pn'){S.pn=str(e.target.value,16);store()}});
-document.addEventListener('change',e=>{if(e.target.id==='pn'){clearTimeout(pnT);pnT=setTimeout(()=>{setPlace();toast(S.pn.trim()?'地名を入れました':'地名を消しました')},300);return}if(e.target.id==='kind'){const v=e.target.value;snap();S.any=v==='any';setKind(S.any?other(Object.keys(KIND),S.r.k):v);commit();toast('「'+KIND[S.r.k].n+'」で作りました',true)}});
+document.addEventListener('change',e=>{if(ctx&&/^f[34]$/.test(e.target.id))ctx.tt=true;if(e.target.id==='pn'){clearTimeout(pnT);pnT=setTimeout(()=>{setPlace();toast(S.pn.trim()?'地名を入れました':'地名を消しました')},300);return}if(e.target.id==='kind'){const v=e.target.value;snap();S.any=v==='any';setKind(S.any?other(Object.keys(KIND),S.r.k):v);commit();toast('「'+KIND[S.r.k].n+'」で作りました',true)}});
 document.addEventListener('keydown',e=>{const tg=e.target.closest&&e.target.closest('.tp');if(tg&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openPick(tg.dataset.k,+tg.dataset.i);return}if(e.key==='Enter'&&!e.isComposing&&e.target.id==='pn'){e.preventDefault();e.target.blur();return}if(e.key==='Enter'&&!e.isComposing&&ctx&&/^f\d$/.test(e.target.id)){e.preventDefault();closeM();return}if(e.key==='Escape'&&!$('#modal').hidden)closeM()});
 function boot(d){let o=null;try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}
  S=norS(o&&typeof o==='object'?o:(d&&d.r?d:{}));if(S.r){const r=S.r,A=NG.flatMap(([q])=>NOTE[r.k][q]);r.no=r.no.filter((x,i)=>x.lk||!i);r.no.forEach(x=>{if(!x.lk&&(!A.includes(x.n)||!noOk(x.n,r)))x.n=pickNo(r)||x.n})}
